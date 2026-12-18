@@ -1,0 +1,20 @@
+Top-1 Accuracy: 0.8346
+Top-5 Accuracy: 0.9962
+Test Samples: 260
+
+               precision    recall  f1-score   support
+
+     beignets       0.93      0.96      0.94        26
+   bruschetta       0.86      0.73      0.79        26
+chicken_wings       0.81      0.81      0.81        26
+  greek_salad       0.81      0.96      0.88        26
+    hamburger       0.89      0.92      0.91        26
+    pork_chop       0.62      0.62      0.62        26
+    prime_rib       0.77      0.77      0.77        26
+        ramen       0.83      0.92      0.87        26
+      risotto       0.95      0.77      0.85        26
+      sashimi       0.92      0.88      0.90        26
+
+     accuracy                           0.83       260
+    macro avg       0.84      0.83      0.83       260
+ weighted avg       0.84      0.83      0.83       260

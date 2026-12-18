@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlateScale AI — Food Recognition & Calorie Estimation</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="sidebar-inner">
+      <a class="brand" href="/" aria-label="PlateScale AI home">
+        <span class="brand-badge" aria-hidden="true">PS</span>
+        <span class="brand-copy">
+          <strong>PlateScale</strong>
+          <small>FOOD JOURNAL</small>
+        </span>
+      </a>
+      <nav class="nav-tabs" aria-label="Primary">
+        <button id="tabScanBtn" class="nav-btn active" type="button" data-view="scanView" aria-label="Scan meal">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Scan</span>
+        </button>
+        <button id="tabDashBtn" class="nav-btn" type="button" data-view="dashboardView" aria-label="Dashboard">
+          <span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Dashboard</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot"><span class="status-dot"></span><span>Nutrition estimates</span></div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- SCAN PAGE -->
+    <section id="scanView" class="view active">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">YOUR DAILY FOOD JOURNAL</span>
+          <h2>Make every meal count.</h2>
+          <p>Scan a plate, review its portion and nutrition, then add it to your daily recap.</p>
+        </div>
+        <div class="workflow-steps" aria-label="Scan workflow">
+          <span class="workflow-step active"><b>1</b> Add photo</span>
+          <span class="workflow-line" aria-hidden="true"></span>
+          <span class="workflow-step"><b>2</b> Review</span>
+          <span class="workflow-line" aria-hidden="true"></span>
+          <span class="workflow-step"><b>3</b> Log meal</span>
+        </div>
+      </div>
+
+      <div class="tip-banner" role="note">
+        <span class="tip-icon" aria-hidden="true">✦</span>
+        <div>
+          <strong>For a better estimate</strong>
+          <span>Place a coin or card beside the plate and take the photo from above.</span>
+        </div>
+      </div>
+
+      <div class="scan-grid">
+        <!-- Left Column: Capture / Upload / Preview -->
+        <div class="card capture-card">
+          <div class="card-header">
+            <div class="section-title">
+              <span class="section-number">01</span>
+              <div><h2>Add a meal photo</h2><p>Use a clear, top-down image when possible.</p></div>
+            </div>
+            <span class="pill pill-muted">Up to 10 MB</span>
+          </div>
+
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <input id="fileInput" type="file" accept="image/*" hidden />
+            <div class="drop-zone-content">
+              <div class="upload-icon" aria-hidden="true">◎</div>
+              <p class="drop-title">Drop your meal photo here</p>
+              <p class="drop-sub">JPG, PNG or WEBP · or choose an option</p>
+              <div class="capture-actions">
+                <button id="chooseFileBtn" class="btn btn-primary" type="button"><span aria-hidden="true">↑</span> Browse photos</button>
+                <button id="openCameraBtn" class="btn btn-outline" type="button"><span aria-hidden="true">◎</span> Open camera</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Camera Container -->
+          <div id="cameraBox" class="camera-box hidden">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-controls">
+              <button id="snapBtn" class="btn btn-primary" type="button">Capture Photo</button>
+              <button id="closeCameraBtn" class="btn btn-ghost" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Image Preview + Manual Food Selection -->
+          <div id="previewBox" class="preview-box hidden">
+            <div class="preview-toolbar">
+              <span id="previewModeLabel" class="pill pill-coral">Preview</span>
+              <div class="preview-switches">
+                <button id="toggleOverlayBtn" class="btn btn-sm btn-outline hidden" type="button">Show original</button>
+                <button id="resetUploadBtn" class="btn btn-sm btn-ghost" type="button">Change photo</button>
+              </div>
+            </div>
+            <div id="previewStage" class="preview-stage">
+              <img id="previewImage" alt="Meal preview" />
+              <canvas id="selectionCanvas" aria-label="Draw around food items to select them"></canvas>
+            </div>
+            <div class="selection-controls">
+              <button id="manualSelectBtn" class="btn btn-sm btn-outline" type="button">Select food manually</button>
+              <button id="clearSelectionBtn" class="btn btn-sm btn-ghost hidden" type="button">Clear selection</button>
+              <span id="selectionHint" class="selection-hint">Missed an item? Draw around it to include it.</span>
+            </div>
+            <button id="analyzeBtn" class="btn btn-primary btn-block" type="button">
+              Analyze this meal <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div id="loadingBox" class="loading-box hidden" aria-live="polite">
+            <div class="spinner"></div>
+            <p id="loadingText">Identifying food and estimating portion...</p>
+          </div>
+
+          <div id="scanError" class="alert alert-danger hidden" role="alert"></div>
+        </div>
+
+        <!-- Right Column: Automatic Detection, Correction & Nutrition Card -->
+        <div class="card result-card">
+          <div class="card-header">
+            <div class="section-title">
+              <span class="section-number">02</span>
+              <div><h2>Review your meal</h2><p>Check the food and portion before logging.</p></div>
+            </div>
+            <span id="calibrationBadge" class="pill pill-muted">Awaiting photo</span>
+          </div>
+
+          <div id="emptyResults" class="empty-state">
+            <div class="empty-plate" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h3>Your meal breakdown will appear here</h3>
+            <p>Upload or capture a photo to see detected foods, estimated portions, and nutrition.</p>
+          </div>
+
+          <div id="resultsPanel" class="hidden">
+            <!-- Multi-item selector when >1 item on plate -->
+            <div id="itemTabs" class="item-tabs hidden"></div>
+
+            <div id="lowConfidenceBanner" class="alert alert-warning hidden" role="alert">
+              <strong>Low CLIP match score:</strong> Scores are relative to the candidate labels; please confirm the food name.
+            </div>
+
+            <div class="detected-summary">
+              <div>
+                <span class="meta-label">Best food matches</span>
+                <div id="topPredictions" class="chip-row"></div>
+                <p class="microcopy">Match scores show similarity—not guaranteed accuracy.</p>
+              </div>
+              <div class="confidence-readout">
+                <span id="confidenceLabel" class="meta-label">Match score</span>
+                <strong id="confidenceValue">--</strong>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="foodSelect">Food name <span class="field-note">Change if needed</span></label>
+                <select id="foodSelect" class="input-control"></select>
+              </div>
+
+              <div class="form-group">
+                <label for="gramsNumber">
+                  Estimated portion
+                  <span id="gramsRangeText" class="range-hint"></span>
+                </label>
+                <div class="grams-controls">
+                  <input id="gramsSlider" type="range" min="10" max="1200" step="1" value="150" />
+                  <input id="gramsNumber" class="input-control grams-num" type="number" min="5" max="2500" step="1" value="150" />
+                </div>
+                <label class="measurement-source">
+                  <input id="measuredWeight" type="checkbox" />
+                  I checked this weight on a kitchen scale
+                </label>
+              </div>
+            </div>
+
+            <div class="geometry-meta" id="geometryMeta"></div>
+
+            <!-- Nutrition Card -->
+            <div class="nutrition-card">
+              <div class="nutrition-header">
+                <div><span class="eyebrow">MEAL BREAKDOWN</span><h3>Estimated nutrition</h3></div>
+                <span class="pill pill-coral">Estimate</span>
+              </div>
+              <div class="macro-grid">
+                <div class="macro-box primary-kcal">
+                  <span class="macro-label">Calories</span>
+                  <strong id="kcalVal">--</strong>
+                  <small id="kcalRange" class="macro-range"></small>
+                </div>
+                <div class="macro-box">
+                  <span class="macro-label">Carbs</span>
+                  <strong id="carbsVal">--</strong>
+                  <small id="carbsRange" class="macro-range"></small>
+                </div>
+                <div class="macro-box">
+                  <span class="macro-label">Protein</span>
+                  <strong id="proteinVal">--</strong>
+                  <small id="proteinRange" class="macro-range"></small>
+                </div>
+                <div class="macro-box">
+                  <span class="macro-label">Fat</span>
+                  <strong id="fatVal">--</strong>
+                  <small id="fatRange" class="macro-range"></small>
+                </div>
+              </div>
+              <p id="nutritionDisclaimer" class="disclaimer">Nutrition is estimated from food data and may vary by recipe and preparation.</p>
+            </div>
+
+            <button id="addToTodayBtn" class="btn btn-coral btn-block" type="button">
+              <span aria-hidden="true">＋</span> Add meal to today
+            </button>
+            <div id="saveSuccess" class="alert alert-success hidden" role="status"></div>
+          </section>
+        </aside>
+    </div>
+    </section>
+
+    <!-- DASHBOARD PAGE -->
+    <section id="dashboardView" class="view hidden">
+      <div class="dash-toolbar">
+        <div>
+          <span class="eyebrow">YOUR PROGRESS</span>
+          <h2>Nutrition dashboard</h2>
+          <p class="subtitle">A simple view of the meals you’ve logged.</p>
+        </div>
+        <div class="date-filter">
+          <label for="dashboardDate">Day</label>
+          <input id="dashboardDate" class="input-control" type="date" />
+        </div>
+      </div>
+
+      <div class="dashboard-layout">
+        <div class="dashboard-main">
+          <section class="card activity-card">
+            <div class="activity-card-head">
+              <div>
+                <span class="activity-kicker">LAST 7 DAYS</span>
+                <h3>Daily activity</h3>
+              </div>
+              <div class="activity-total">
+                <strong id="dashTotalKcal">0 kcal</strong>
+                <span>selected day · <span id="dashMealsCount">0 logged meals</span></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <aside class="dashboard-aside">
+          <section class="card macro-summary-card">
+            <span class="eyebrow">NUTRIENTS FROM LOGGED MEALS</span>
+            <h3>Daily recap</h3>
+            <div class="macro-summary-list">
+              <div class="macro-summary-row"><span class="macro-swatch carbs"></span><span>Carbohydrates</span><strong id="dashTotalCarbs">0 g</strong></div>
+              <div class="macro-summary-row"><span class="macro-swatch protein"></span><span>Protein</span><strong id="dashTotalProtein">0 g</strong></div>
+              <div class="macro-summary-row"><span class="macro-swatch fat"></span><span>Fat</span><strong id="dashTotalFat">0 g</strong></div>
+            </div>
+            <div class="macro-chart-wrap"><canvas id="macroChart"></canvas></div>
+            <p class="macro-footnote">Totals update from meals saved for the selected date.</p>
+          </section>
+        </aside>
+      </div>
+
+      <section class="card history-card">
+        <div class="card-header">
+          <div><span class="eyebrow">YOUR FOOD LOG</span><h3>Meals for this day</h3></div>
+          <span id="historyCountBadge" class="pill pill-navy">0 items</span>
+        </div>
+        <div id="historyList" class="history-list">
+          <p class="empty-history">No meals logged for this date yet.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    window.APP_CONFIDENCE_THRESHOLD = {{ confidence_threshold | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

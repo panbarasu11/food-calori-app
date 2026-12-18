@@ -1,0 +1,13 @@
+{
+  "n_dishes": 30,
+  "pipeline_metrics": {
+    "mae_g": 72.97,
+    "mape_pct": 33.44,
+    "rmse_g": 99.22
+  },
+  "geometric_metrics": {
+    "mae_g": 382.57,
+    "mape_pct": 372.44,
+    "rmse_g": 486.92
+  }
+}

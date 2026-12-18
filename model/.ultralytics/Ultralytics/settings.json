@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "D:\\Projects\\Navigates_Lab\\Capston_Project_2\\Project\\food-calorie-app\\datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "5c8396f1ff41d28f6761567b7a0262a43e86fdebdfc7d50c8bb72b5903ab98fa",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "mlflow": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

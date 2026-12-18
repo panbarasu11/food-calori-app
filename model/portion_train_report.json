@@ -1,0 +1,58 @@
+{
+  "total_dishes": 150,
+  "train_count": 102,
+  "val_count": 18,
+  "test_count": 30,
+  "test_dish_ids": [
+    "dish_1561577219",
+    "dish_1562945186",
+    "dish_1558725353",
+    "dish_1566849327",
+    "dish_1562691000",
+    "dish_1561580608",
+    "dish_1567526785",
+    "dish_1563294491",
+    "dish_1559843715",
+    "dish_1559149688",
+    "dish_1563393182",
+    "dish_1562691674",
+    "dish_1559751458",
+    "dish_1567628193",
+    "dish_1557862345",
+    "dish_1566931650",
+    "dish_1562099053",
+    "dish_1558463690",
+    "dish_1565799663",
+    "dish_1567023184",
+    "dish_1562875870",
+    "dish_1573232835",
+    "dish_1564086602",
+    "dish_1558633221",
+    "dish_1561662216",
+    "dish_1558639588",
+    "dish_1560367085",
+    "dish_1562949541",
+    "dish_1562700885",
+    "dish_1566920304"
+  ],
+  "preferred_mode": "learned",
+  "metrics": {
+    "learned": {
+      "mae_g": 75.15,
+      "mape_pct": 33.2,
+      "rmse_g": 100.74
+    },
+    "geometric": {
+      "mae_g": 390.77,
+      "mape_pct": 367.91,
+      "rmse_g": 491.23
+    },
+    "blend": {
+      "mae_g": 135.44,
+      "mape_pct": 136.01,
+      "rmse_g": 167.97
+    }
+  },
+  "model_path": "D:\\Projects\\Navigates_Lab\\Capston_Project_2\\Project\\food-calorie-app\\model\\portion_head.pt"
+  
+}

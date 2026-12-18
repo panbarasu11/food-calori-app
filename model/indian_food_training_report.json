@@ -1,0 +1,308 @@
+{
+  "num_classes": 53,
+  "class_names": [
+    "beignets",
+    "bruschetta",
+    "chicken_wings",
+    "greek_salad",
+    "hamburger",
+    "pork_chop",
+    "prime_rib",
+    "ramen",
+    "risotto",
+    "sashimi",
+    "aloo_gobi",
+    "aloo_masala",
+    "bhindi_masala",
+    "biryani",
+    "burger",
+    "butter_naan",
+    "chai",
+    "chapati",
+    "chicken_curry",
+    "chole",
+    "chole_bhature",
+    "coconut_chutney",
+    "dal_makhani",
+    "dhokla",
+    "dum_aloo",
+    "fish_curry",
+    "fried_rice",
+    "ghevar",
+    "green_chutney",
+    "gulab_jamun",
+    "idli",
+    "jalebi",
+    "kaathi_rolls",
+    "kadai_paneer",
+    "kebab",
+    "kheer",
+    "kulfi",
+    "lassi",
+    "masala_dosa",
+    "modak",
+    "momos",
+    "mutton_curry",
+    "paani_puri",
+    "pakode",
+    "palak_paneer",
+    "pav_bhaji",
+    "pizza",
+    "poha",
+    "rajma_curry",
+    "ras_malai",
+    "samosa",
+    "shahi_paneer",
+    "white_rice"
+  ],
+  "class_sample_counts": {
+    "beignets": 70,
+    "bruschetta": 70,
+    "chicken_wings": 70,
+    "greek_salad": 70,
+    "hamburger": 70,
+    "pork_chop": 70,
+    "prime_rib": 70,
+    "ramen": 70,
+    "risotto": 70,
+    "sashimi": 70,
+    "aloo_gobi": 200,
+    "aloo_masala": 200,
+    "bhindi_masala": 400,
+    "biryani": 400,
+    "burger": 216,
+    "butter_naan": 230,
+    "chai": 466,
+    "chapati": 489,
+    "chicken_curry": 200,
+    "chole": 400,
+    "chole_bhature": 687,
+    "coconut_chutney": 200,
+    "dal_makhani": 624,
+    "dhokla": 402,
+    "dum_aloo": 200,
+    "fish_curry": 200,
+    "fried_rice": 248,
+    "ghevar": 200,
+    "green_chutney": 200,
+    "gulab_jamun": 243,
+    "idli": 549,
+    "jalebi": 607,
+    "kaathi_rolls": 205,
+    "kadai_paneer": 288,
+    "kebab": 200,
+    "kheer": 200,
+    "kulfi": 365,
+    "lassi": 200,
+    "masala_dosa": 417,
+    "modak": 146,
+    "momos": 223,
+    "mutton_curry": 200,
+    "paani_puri": 91,
+    "pakode": 394,
+    "palak_paneer": 400,
+    "pav_bhaji": 247,
+    "pizza": 182,
+    "poha": 400,
+    "rajma_curry": 200,
+    "ras_malai": 200,
+    "samosa": 392,
+    "shahi_paneer": 400,
+    "white_rice": 400
+  },
+  "dataset_sources": [
+    "Food-101 current classes",
+    "SohlHealth/enhanced-indian-food-classification"
+  ],
+  "dataset_revision": "f2dd4e889747daaa49d95f74beb9b94b75a77161",
+  "license": "CC-BY-4.0",
+  "train_samples": 14011,
+  "validation_samples": 1167,
+  "test_samples": 1286,
+  "best_validation_accuracy": 0.9348757266998291,
+  "test_accuracy": 0.9199066758155823,
+  "test_top5_accuracy": 0.9875583648681641,
+  "history": [
+    {
+      "epoch": 1.0,
+      "train_loss": 2.9835358026936194,
+      "val_accuracy": 0.871465265750885,
+      "val_top5_accuracy": 0.9785775542259216
+    },
+    {
+      "epoch": 2.0,
+      "train_loss": 1.605462740153557,
+      "val_accuracy": 0.8817480802536011,
+      "val_top5_accuracy": 0.9777206778526306
+    },
+    {
+      "epoch": 3.0,
+      "train_loss": 1.0221903341739305,
+      "val_accuracy": 0.8920308351516724,
+      "val_top5_accuracy": 0.9760068655014038
+    },
+    {
+      "epoch": 4.0,
+      "train_loss": 0.7685184107756906,
+      "val_accuracy": 0.9023136496543884,
+      "val_top5_accuracy": 0.9811482429504395
+    },
+    {
+      "epoch": 5.0,
+      "train_loss": 0.6315646108523587,
+      "val_accuracy": 0.9031705260276794,
+      "val_top5_accuracy": 0.9820051193237305
+    },
+    {
+      "epoch": 6.0,
+      "train_loss": 0.5472769980580008,
+      "val_accuracy": 0.9100257158279419,
+      "val_top5_accuracy": 0.9828620553016663
+    },
+    {
+      "epoch": 7.0,
+      "train_loss": 0.4872393409276398,
+      "val_accuracy": 0.9100257158279419,
+      "val_top5_accuracy": 0.9845758080482483
+    },
+    {
+      "epoch": 8.0,
+      "train_loss": 0.4436382941418308,
+      "val_accuracy": 0.9177377820014954,
+      "val_top5_accuracy": 0.9862896203994751
+    },
+    {
+      "epoch": 9.0,
+      "train_loss": 0.40930273257667626,
+      "val_accuracy": 0.922879159450531,
+      "val_top5_accuracy": 0.9871464967727661
+    },
+    {
+      "epoch": 10.0,
+      "train_loss": 0.3813143277604748,
+      "val_accuracy": 0.92202228307724,
+      "val_top5_accuracy": 0.9888603091239929
+    },
+    {
+      "epoch": 11.0,
+      "train_loss": 0.3577783663730092,
+      "val_accuracy": 0.9288774728775024,
+      "val_top5_accuracy": 0.9888603091239929
+    },
+    {
+      "epoch": 12.0,
+      "train_loss": 0.3386378280016027,
+      "val_accuracy": 0.9263067841529846,
+      "val_top5_accuracy": 0.9880034327507019
+    },
+    {
+      "epoch": 13.0,
+      "train_loss": 0.32239908753579133,
+      "val_accuracy": 0.9297343492507935,
+      "val_top5_accuracy": 0.9880034327507019
+    },
+    {
+      "epoch": 14.0,
+      "train_loss": 0.3068942017760201,
+      "val_accuracy": 0.9263067841529846,
+      "val_top5_accuracy": 0.9880034327507019
+    },
+    {
+      "epoch": 15.0,
+      "train_loss": 0.29285899119683095,
+      "val_accuracy": 0.9271636605262756,
+      "val_top5_accuracy": 0.9880034327507019
+    },
+    {
+      "epoch": 16.0,
+      "train_loss": 0.2810739870372944,
+      "val_accuracy": 0.9314481616020203,
+      "val_top5_accuracy": 0.9888603091239929
+    },
+    {
+      "epoch": 17.0,
+      "train_loss": 0.27016565336501963,
+      "val_accuracy": 0.9297343492507935,
+      "val_top5_accuracy": 0.9888603091239929
+    },
+    {
+      "epoch": 18.0,
+      "train_loss": 0.26049120135961085,
+      "val_accuracy": 0.9314481616020203,
+      "val_top5_accuracy": 0.9897172451019287
+    },
+    {
+      "epoch": 19.0,
+      "train_loss": 0.2519846257941982,
+      "val_accuracy": 0.9305912852287292,
+      "val_top5_accuracy": 0.9880034327507019
+    },
+    {
+      "epoch": 20.0,
+      "train_loss": 0.24313860923321973,
+      "val_accuracy": 0.9331619739532471,
+      "val_top5_accuracy": 0.9897172451019287
+    },
+    {
+      "epoch": 21.0,
+      "train_loss": 0.23650191251559954,
+      "val_accuracy": 0.9305912852287292,
+      "val_top5_accuracy": 0.9897172451019287
+    },
+    {
+      "epoch": 22.0,
+      "train_loss": 0.2288714481318127,
+      "val_accuracy": 0.9288774728775024,
+      "val_top5_accuracy": 0.9897172451019287
+    },
+    {
+      "epoch": 23.0,
+      "train_loss": 0.2218933685711097,
+      "val_accuracy": 0.9340188503265381,
+      "val_top5_accuracy": 0.9888603091239929
+    },
+    {
+      "epoch": 24.0,
+      "train_loss": 0.2155795815810173,
+      "val_accuracy": 0.9348757266998291,
+      "val_top5_accuracy": 0.9905741214752197
+    },
+    {
+      "epoch": 25.0,
+      "train_loss": 0.2091876379951455,
+      "val_accuracy": 0.9314481616020203,
+      "val_top5_accuracy": 0.9905741214752197
+    },
+    {
+      "epoch": 26.0,
+      "train_loss": 0.20448010276632675,
+      "val_accuracy": 0.9314481616020203,
+      "val_top5_accuracy": 0.9905741214752197
+    },
+    {
+      "epoch": 27.0,
+      "train_loss": 0.1987373354296963,
+      "val_accuracy": 0.9340188503265381,
+      "val_top5_accuracy": 0.9905741214752197
+    },
+    {
+      "epoch": 28.0,
+      "train_loss": 0.1949887845122017,
+      "val_accuracy": 0.9340188503265381,
+      "val_top5_accuracy": 0.9905741214752197
+    },
+    {
+      "epoch": 29.0,
+      "train_loss": 0.1894322972478554,
+      "val_accuracy": 0.9340188503265381,
+      "val_top5_accuracy": 0.9905741214752197
+    },
+    {
+      "epoch": 30.0,
+      "train_loss": 0.18512478744343,
+      "val_accuracy": 0.9331619739532471,
+      "val_top5_accuracy": 0.9888603091239929
+    }
+  ],
+  "checkpoint_path": "D:\\Projects\\Navigates_Lab\\Capston_Project_2\\Project\\food-calorie-app\\model\\clip_food_classifier.pt"
+}

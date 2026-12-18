@@ -1,0 +1,102 @@
+class_name,density_g_per_cm3,source,notes
+apple_pie,0.72,FAO/INFOODS Density Database (approx baked pastry/fruit),Approximate bulk density
+baby_back_ribs,0.85,USDA FoodData Central (approx cooked pork meat+bone),Approximate bulk density excluding empty air gaps
+baklava,0.78,FAO/INFOODS Density Database (approx layered pastry/nuts),Approximate bulk density
+beef_carpaccio,0.98,USDA FoodData Central (approx raw lean beef slices),Approximate density
+beef_tartare,0.96,USDA FoodData Central (approx minced raw beef),Approximate density
+beet_salad,0.58,FAO/INFOODS Density Database (approx mixed vegetable salad),Approximate bulk density with leafy greens
+beignets,0.42,FAO/INFOODS Density Database (approx fried airy dough),Approximate bulk density
+bibimbap,0.76,FAO/INFOODS Density Database (approx rice + vegetables + meat),Approximate mixed bowl density
+bread_pudding,0.74,USDA FoodData Central (approx baked custard bread),Approximate bulk density
+breakfast_burrito,0.78,USDA FoodData Central (approx wrapped tortilla/egg/potato),Approximate bulk density
+bruschetta,0.55,FAO/INFOODS Density Database (approx toasted bread + topping),Approximate bulk density
+caesar_salad,0.36,FAO/INFOODS Density Database (approx leafy salad),Approximate low bulk density due to romaine leaves
+cannoli,0.68,USDA FoodData Central (approx filled pastry shell),Approximate bulk density
+caprese_salad,0.82,USDA FoodData Central (approx mozzarella + tomato),Approximate density
+carrot_cake,0.62,FAO/INFOODS Density Database (approx frosted cake),Approximate bulk density
+ceviche,0.94,USDA FoodData Central (approx cured fish + citrus),Approximate density
+cheesecake,0.86,FAO/INFOODS Density Database (approx dense cream cheese cake),Approximate bulk density
+cheese_plate,0.95,FAO/INFOODS Density Database (approx semi-hard/soft cheese),Approximate bulk density
+chicken_curry,0.92,FAO/INFOODS Density Database (approx stewed curry + sauce),Approximate liquid-solid mixture density
+chicken_quesadilla,0.74,USDA FoodData Central (approx folded tortilla + cheese),Approximate bulk density
+chicken_wings,0.76,USDA FoodData Central (approx bone-in fried/baked wings),Approximate bulk density
+chocolate_cake,0.58,FAO/INFOODS Density Database (approx sponge cake + icing),Approximate bulk density
+chocolate_mousse,0.52,FAO/INFOODS Density Database (approx aerated dessert),Approximate foam density
+churros,0.54,USDA FoodData Central (approx extruded fried dough),Approximate bulk density
+clam_chowder,0.99,FAO/INFOODS Density Database (approx thick cream soup),Approximate liquid density
+club_sandwich,0.56,USDA FoodData Central (approx layered bread + filling),Approximate bulk density
+crab_cakes,0.78,USDA FoodData Central (approx pan-fried seafood patty),Approximate bulk density
+creme_brulee,0.96,USDA FoodData Central (approx baked custard),Approximate density
+croque_madame,0.64,USDA FoodData Central (approx toasted sandwich + egg),Approximate bulk density
+cup_cakes,0.48,FAO/INFOODS Density Database (approx frosted cupcake),Approximate bulk density
+deviled_eggs,0.88,USDA FoodData Central (approx boiled egg halves + filling),Approximate density
+donuts,0.44,FAO/INFOODS Density Database (approx yeast/cake donut),Approximate bulk density
+dumplings,0.82,USDA FoodData Central (approx steamed/boiled dough + filling),Approximate bulk density
+edamame,0.62,FAO/INFOODS Density Database (approx podded/shelled soybeans),Approximate bulk density
+eggs_benedict,0.80,USDA FoodData Central (approx muffin + poached egg + sauce),Approximate bulk density
+escargots,0.88,USDA FoodData Central (approx cooked snails in butter),Approximate density
+falafel,0.72,USDA FoodData Central (approx fried chickpea balls),Approximate bulk density
+filet_mignon,1.02,USDA FoodData Central (approx grilled lean beef steak),Approximate tissue density
+fish_and_chips,0.64,USDA FoodData Central (approx battered fish + fries),Approximate bulk density
+foie_gras,0.95,USDA FoodData Central (approx duck/goose liver pate),Approximate density
+french_fries,0.45,FAO/INFOODS Density Database (approx fried potato strips),Approximate bulk pile density
+french_onion_soup,0.96,FAO/INFOODS Density Database (approx broth + bread/cheese),Approximate liquid-dominated density
+french_toast,0.60,USDA FoodData Central (approx soaked pan-fried bread),Approximate bulk density
+fried_calamari,0.56,USDA FoodData Central (approx breaded fried rings),Approximate bulk pile density
+fried_rice,0.72,FAO/INFOODS Density Database (approx cooked stir-fried rice),Approximate bulk density
+frozen_yogurt,0.84,USDA FoodData Central (approx soft-serve frozen yogurt),Approximate density
+garlic_bread,0.48,FAO/INFOODS Density Database (approx toasted baguette slices),Approximate bulk density
+gnocchi,0.88,USDA FoodData Central (approx boiled potato pasta),Approximate bulk density
+greek_salad,0.54,FAO/INFOODS Density Database (approx chopped vegetables + feta),Approximate bulk density
+grilled_cheese_sandwich,0.62,USDA FoodData Central (approx toasted bread + melted cheese),Approximate bulk density
+grilled_salmon,0.98,USDA FoodData Central (approx cooked salmon fillet),Approximate tissue density
+guacamole,0.96,USDA FoodData Central (approx mashed avocado dip),Approximate paste density
+gyoza,0.78,USDA FoodData Central (approx pan-fried dumplings),Approximate bulk density
+hamburger,0.65,USDA FoodData Central (approx bun + beef patty + toppings),Approximate bulk density
+hot_and_sour_soup,1.00,FAO/INFOODS Density Database (approx broth soup),Approximate liquid density
+hot_dog,0.68,USDA FoodData Central (approx bun + frankfurter),Approximate bulk density
+huevos_rancheros,0.84,USDA FoodData Central (approx tortilla + eggs + salsa),Approximate bulk density
+hummus,0.98,USDA FoodData Central (approx chickpea puree),Approximate paste density
+ice_cream,0.56,FAO/INFOODS Density Database (approx scooped ice cream, ~50% overrun),Approximate density
+lasagna,0.88,USDA FoodData Central (approx layered pasta + sauce + cheese),Approximate bulk density
+lobster_bisque,0.99,FAO/INFOODS Density Database (approx creamy soup),Approximate liquid density
+lobster_roll_sandwich,0.60,USDA FoodData Central (approx roll + lobster salad),Approximate bulk density
+macaroni_and_cheese,0.82,FAO/INFOODS Density Database (approx pasta + cheese sauce),Approximate bulk density
+macarons,0.52,USDA FoodData Central (approx meringue almond cookies),Approximate bulk density
+miso_soup,1.00,FAO/INFOODS Density Database (approx dashi broth + tofu),Approximate liquid density
+mussels,0.74,USDA FoodData Central (approx steamed mussels in shell/broth),Approximate bulk density
+nachos,0.46,USDA FoodData Central (approx tortilla chips + toppings),Approximate bulk pile density
+omelette,0.76,USDA FoodData Central (approx folded cooked eggs),Approximate bulk density
+onion_rings,0.40,USDA FoodData Central (approx battered fried onion rings),Approximate bulk pile density
+oysters,0.85,USDA FoodData Central (approx raw/cooked oysters),Approximate density
+pad_thai,0.74,USDA FoodData Central (approx stir-fried rice noodles),Approximate bulk density
+paella,0.80,FAO/INFOODS Density Database (approx saffron rice + seafood/meat),Approximate bulk density
+pancakes,0.58,FAO/INFOODS Density Database (approx stacked griddle cakes),Approximate bulk density
+panna_cotta,0.97,USDA FoodData Central (approx gelatin-set cream),Approximate density
+peking_duck,0.82,USDA FoodData Central (approx roasted duck slices + skin),Approximate bulk density
+pho,0.98,FAO/INFOODS Density Database (approx beef broth + rice noodles),Approximate liquid-dominated density
+pizza,0.68,FAO/INFOODS Density Database (approx baked crust + cheese + toppings),Approximate bulk density
+pork_chop,0.99,USDA FoodData Central (approx cooked pork chop),Approximate tissue density
+poutine,0.72,USDA FoodData Central (approx fries + curds + gravy),Approximate bulk density
+prime_rib,1.01,USDA FoodData Central (approx roasted beef rib),Approximate tissue density
+pulled_pork_sandwich,0.66,USDA FoodData Central (approx bun + shredded pork),Approximate bulk density
+ramen,0.96,FAO/INFOODS Density Database (approx broth + wheat noodles),Approximate liquid-dominated density
+ravioli,0.84,USDA FoodData Central (approx stuffed pasta + sauce),Approximate bulk density
+red_velvet_cake,0.60,FAO/INFOODS Density Database (approx frosted layer cake),Approximate bulk density
+risotto,0.86,FAO/INFOODS Density Database (approx creamy arborio rice),Approximate bulk density
+samosa,0.62,FAO/INFOODS Density Database (approx fried pastry + potato filling),Approximate bulk density
+sashimi,1.03,USDA FoodData Central (approx raw fish slices),Approximate tissue density
+scallops,1.01,USDA FoodData Central (approx seared sea scallops),Approximate tissue density
+seaweed_salad,0.64,USDA FoodData Central (approx dressed wakame),Approximate bulk density
+shrimp_and_grits,0.88,USDA FoodData Central (approx cooked grits + shrimp),Approximate bulk density
+spaghetti_bolognese,0.84,USDA FoodData Central (approx pasta + meat sauce),Approximate bulk density
+spaghetti_carbonara,0.82,USDA FoodData Central (approx pasta + egg/cheese sauce),Approximate bulk density
+spring_rolls,0.64,USDA FoodData Central (approx fried/fresh wrapper + filling),Approximate bulk density
+steak,1.02,USDA FoodData Central (approx grilled beef steak),Approximate tissue density
+strawberry_shortcake,0.54,USDA FoodData Central (approx cake + whipped cream + berries),Approximate bulk density
+sushi,0.84,FAO/INFOODS Density Database (approx vinegared rice + fish roll),Approximate bulk density
+tacos,0.62,USDA FoodData Central (approx shell/tortilla + filling),Approximate bulk density
+takoyaki,0.74,USDA FoodData Central (approx batter balls + octopus),Approximate bulk density
+tiramisu,0.68,USDA FoodData Central (approx soaked ladyfingers + mascarpone),Approximate bulk density
+tuna_tartare,0.98,USDA FoodData Central (approx diced raw tuna),Approximate density
+waffles,0.52,FAO/INFOODS Density Database (approx grid-baked batter),Approximate bulk density
