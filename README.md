@@ -62,6 +62,7 @@ food-calorie-app/
 ├── tests/                        # pytest unit & API integration tests
 ├── notebooks/train_colab.ipynb   # Google Colab GPU training notebook
 ├── requirements.txt
+├── packages.txt                  # Debian system packages for Streamlit Cloud
 ├── yolov8n-seg.pt                # YOLOv8 segmentation weights
 └── .env.example
 ```
@@ -279,6 +280,7 @@ The existing Streamlit app can be hosted for free on [Streamlit Community Cloud]
 **Python 3.12 is required for the pinned TensorFlow 2.19.1 dependency.** Its wheels do not support Python 3.14, so dependency installation fails in a 3.14 environment before the app starts. Streamlit Community Cloud does not change the Python version of an existing deployment in place. If this app was created with Python 3.14, delete that app and redeploy it, selecting Python 3.12 in Advanced settings during creation.
 
 `requirements.txt` installs CPU-only PyTorch for hosted environments; GPU training will require installing a CUDA-enabled PyTorch build separately.
+`packages.txt` installs Debian's `libgl1`, needed by OpenCV when it is imported through Ultralytics on Streamlit Community Cloud.
 
 This free deployment is suitable for a demo, not durable meal history: the app stores logs in local SQLite, and the hosting filesystem may be reset when the app restarts or redeploys. The first inference downloads model weights and may be slow or exceed a free instance's memory/storage limits. Ensure the required local checkpoints are present in the deployed repository or configured storage. Use a hosted database if meal history must persist.
 
