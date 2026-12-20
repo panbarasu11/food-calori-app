@@ -16,6 +16,8 @@ from src.nutrition import NutritionCatalog, format_display_name
 from src.predict import FoodClassifier
 from src.segment import FoodSegmenter, encode_mask_overlay
 
+_NON_FINITE_PORTION_WEIGHT_ERROR = "Portion model returned a non-finite weight."
+
 
 class NonFinitePortionPrediction(RuntimeError):
     """Raised when the learned portion model cannot produce a finite estimate."""
@@ -99,7 +101,7 @@ class PortionMLP:
             c_t = torch.tensor([safe_idx], dtype=torch.long)
             out = float(self.model(f_t, e_t, c_t).item())
         if not np.isfinite(out):
-            raise NonFinitePortionPrediction("Portion model returned a non-finite weight.")
+            raise NonFinitePortionPrediction(_NON_FINITE_PORTION_WEIGHT_ERROR)
         return float(np.clip(out, 10.0, 2000.0))
 
 
@@ -220,7 +222,12 @@ class InferencePipeline:
                         grams_learned = self.portion_mlp.predict_grams(
                             effnet_feats, extras, cls_idx
                         )
-                    except NonFinitePortionPrediction:
+                    except RuntimeError as exc:
+                        if (
+                            not isinstance(exc, NonFinitePortionPrediction)
+                            and str(exc) != _NON_FINITE_PORTION_WEIGHT_ERROR
+                        ):
+                            raise
                         portion_warning = (
                             "The learned portion estimate was non-finite for this image; "
                             "using geometric portion estimation."

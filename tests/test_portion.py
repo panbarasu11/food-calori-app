@@ -61,8 +61,11 @@ class _PortionHead:
 
 
 class _NonFinitePortionHead(_PortionHead):
+    def __init__(self, error_type: type[RuntimeError]) -> None:
+        self.error_type = error_type
+
     def predict_grams(self, *_args):
-        raise NonFinitePortionPrediction("Portion model returned a non-finite weight.")
+        raise self.error_type("Portion model returned a non-finite weight.")
 
 
 def _pipeline(mode: str) -> InferencePipeline:
@@ -139,10 +142,13 @@ def test_geometric_mode_uses_mask_area_times_height_without_hidden_factor(monkey
     )
 
 
-def test_non_finite_learned_prediction_falls_back_to_geometry(monkeypatch) -> None:
+@pytest.mark.parametrize("error_type", [NonFinitePortionPrediction, RuntimeError])
+def test_non_finite_learned_prediction_falls_back_to_geometry(
+    monkeypatch, error_type: type[RuntimeError]
+) -> None:
     monkeypatch.setattr("src.portion.calibrate_scale", _fixed_calibration)
     pipeline = _pipeline("auto")
-    pipeline.portion_mlp = _NonFinitePortionHead()
+    pipeline.portion_mlp = _NonFinitePortionHead(error_type)
     image = Image.new("RGB", (100, 100), color=(100, 100, 100))
 
     item = pipeline.estimate_portion(image)["items"][0]
@@ -151,3 +157,18 @@ def test_non_finite_learned_prediction_falls_back_to_geometry(monkeypatch) -> No
     assert item["grams_learned"] is None
     assert item["grams"] == item["grams_geometric"]
     assert "non-finite" in item["portion_warning"]
+
+
+def test_unrelated_portion_runtime_error_is_not_swallowed(monkeypatch) -> None:
+    monkeypatch.setattr("src.portion.calibrate_scale", _fixed_calibration)
+
+    class _BrokenPortionHead(_PortionHead):
+        def predict_grams(self, *_args):
+            raise RuntimeError("Unexpected checkpoint error.")
+
+    pipeline = _pipeline("auto")
+    pipeline.portion_mlp = _BrokenPortionHead()
+    image = Image.new("RGB", (100, 100), color=(100, 100, 100))
+
+    with pytest.raises(RuntimeError, match="Unexpected checkpoint error"):
+        pipeline.estimate_portion(image)
