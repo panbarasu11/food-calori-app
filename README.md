@@ -2,6 +2,26 @@
 
 An end-to-end ML + full-stack web application that identifies plated food from photos, automatically estimates portion weight in grams via segmentation + monocular depth + reference-object scale calibration + Nutrition5k learned correction, and calculates calories and macronutrients with a daily tracking dashboard.
 
+## What the App Does
+
+- Accepts a food photo from an upload or camera capture.
+- Finds food regions with an automatic segmentation backend, or lets the user outline food items manually.
+- Ranks likely food labels and shows a confidence score relative to the app's candidate labels.
+- Estimates portion weight and a range using image area, relative depth, scale calibration, food density, and an optional Nutrition5k-trained regression head.
+- Calculates estimated calories, carbohydrates, protein, and fat from the nutrition catalog.
+- Lets users correct the food label and weight before logging meals to a local SQLite database.
+- Shows daily nutrition totals, meal history, and a seven-day calorie trend.
+
+### Inference Flow
+
+1. The image is normalized and segmented into one or more food regions.
+2. Scale is calibrated from a detected reference object where possible; otherwise, the configured assumed plate diameter is used and confidence is reduced.
+3. CLIP ranks the food candidates for each region. If `model/clip_food_classifier.pt` is available, its supervised predictions are blended with CLIP.
+4. The area, relative depth, density, and (when available) the learned portion model produce a weight estimate and uncertainty range.
+5. Nutrition values are scaled from the selected catalog entry, then the user can edit the result and save it.
+
+Depth from a single RGB photo is relative rather than metric. The displayed grams, calories, and macros are estimates, not measurements.
+
 ---
 
 ## Project Structure
@@ -17,8 +37,10 @@ food-calorie-app/
 │   ├── config.py                 # Environment-driven configuration
 │   ├── data_utils.py             # Food-101 download & official train/val/test split loader
 │   ├── external_datasets.py      # Resumable downloads, label merging, deduplication & split manifest
+│   ├── labels.py                 # Canonical food-label normalization
 │   ├── prepare_external_datasets.py # Download and prepare the requested external datasets
 │   ├── train_classifier.py       # Two-stage EfficientNetB0 transfer learning + fine-tuning
+│   ├── train_indian_food_classifier.py # Indian-food dataset preparation/training utilities
 │   ├── train_merged_food_classifier.py # Fine-tune CLIP and compare against the deployed model
 │   ├── train_uec_segmenter.py    # Separate semantic-segmentation training/evaluation
 │   ├── uec_segmentation.py       # UEC mask decoding and DeepLabV3 helpers
@@ -40,6 +62,7 @@ food-calorie-app/
 ├── tests/                        # pytest unit & API integration tests
 ├── notebooks/train_colab.ipynb   # Google Colab GPU training notebook
 ├── requirements.txt
+├── yolov8n-seg.pt                # YOLOv8 segmentation weights
 └── .env.example
 ```
 
@@ -59,19 +82,41 @@ pip install -r requirements.txt
 ```
 
 ### 2. Environment Configuration
-Copy `.env.example` to `.env` if you want custom paths or lightweight CPU settings:
+Copy `.env.example` to `.env` if you want to override paths or inference settings:
 ```bash
 cp .env.example .env
 ```
 Key environment variables:
-- `FOOD_APP_CLASSIFIER_PATH`: path to `.keras` model (default `./model/food101_efficientnetb0.keras`)
-- `FOOD_APP_CLASS_NAMES_PATH`: path to `class_names.json`
-- `FOOD_APP_PORTION_MODEL_PATH`: path to `portion_head.pt`
-- `FOOD_APP_DB_PATH`: SQLite DB path (default `./food_log.db`)
-- `FOOD_APP_MAX_UPLOAD_MB`: upload limit in MB (default `10`)
-- `FOOD_APP_SEGMENTATION_BACKEND`: `yolov8` (default), `sam`, `grabcut` (lightweight CPU), or `uec_deeplab` (requires the trained UEC checkpoint)
-- `FOOD_APP_DEPTH_BACKEND`: `depth_anything` (default), `midas`, or `heuristic` (lightweight CPU)
-- `FOOD_APP_PORTION_MODE`: `auto`, `learned`, `geometric`, or `blend`
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `FOOD_APP_BASE_DIR` | Project root | Base directory used to resolve default paths. |
+| `FOOD_APP_DATA_DIR` | `./data` | Local dataset and manifest directory. |
+| `FOOD_APP_MODEL_DIR` | `./model` | Model checkpoints, class names, and reports. |
+| `FOOD_APP_NUTRITION_CSV` | `./nutrition/nutrition_per_100g.csv` | Nutrition values per 100 g. |
+| `FOOD_APP_DENSITY_CSV` | `./nutrition/food_density.csv` | Density values used by geometric portion estimation. |
+| `FOOD_APP_DB_PATH` | `./food_log.db` | SQLite meal-history database. |
+| `FOOD_APP_CLASSIFIER_PATH` | `./model/food101_efficientnetb0.keras` | EfficientNetB0 checkpoint used for image features. |
+| `FOOD_APP_CLASS_NAMES_PATH` | `./model/class_names.json` | Class order corresponding to the EfficientNetB0 checkpoint. |
+| `FOOD_APP_PORTION_MODEL_PATH` | `./model/portion_head.pt` | Optional learned portion-regression checkpoint. |
+| `FOOD_APP_MAX_UPLOAD_MB` | `10` | Maximum accepted upload size. |
+| `FOOD_APP_CONFIDENCE_THRESHOLD` | `0.5` | Threshold used to flag low-confidence food matches. |
+| `FOOD_APP_SEGMENTATION_BACKEND` | `yolov8` | `yolov8`, `sam`, `grabcut`, or `uec_deeplab` (requires `model/uec_deeplabv3.pt`). |
+| `FOOD_APP_DEPTH_BACKEND` | `depth_anything` | `depth_anything`, `midas`, or the lightweight `heuristic` fallback. |
+| `FOOD_APP_PORTION_MODE` | `auto` | `auto`, `learned`, `geometric`, or `blend`. |
+| `FOOD_APP_DEFAULT_PLATE_CM` | `26.0` | Assumed plate diameter when image calibration is unavailable. |
+| `FOOD_APP_HOST` | `127.0.0.1` | Flask bind address. Use `0.0.0.0` in a container if required. |
+| `FOOD_APP_PORT` | `5000` | Flask port. |
+
+Flask loads `.env` through `python-dotenv`. Streamlit reads environment variables from its process; configure them in the shell or hosting environment when needed. Never commit secrets to `.env` or source control.
+
+### 3. Model Files and First-Run Downloads
+
+- The app's local classifier setup expects `model/food101_efficientnetb0.keras` and its matching `model/class_names.json`. The EfficientNet checkpoint provides image features to the learned portion model.
+- `model/portion_head.pt` is optional. If it is unavailable, the app uses geometric portion estimation.
+- The app uses CLIP for food-label ranking. It downloads the base CLIP model on the first prediction unless `model/clip_food_encoder/` contains a local fine-tuned encoder. The supervised CLIP head at `model/clip_food_classifier.pt` is optional.
+- Depth Anything V2, MiDaS, and SAM weights may be downloaded when their backend is first used. An internet connection may be needed on first run; the depth estimator can fall back to a lightweight heuristic if a pretrained depth model cannot be loaded.
+- `FOOD_APP_SEGMENTATION_BACKEND=uec_deeplab` requires a separately trained `model/uec_deeplabv3.pt` checkpoint. It is not included by default; train it with the UEC instructions below.
 
 ---
 
@@ -113,9 +158,9 @@ Full 101-class training (local GPU or `notebooks/train_colab.ipynb`):
 ```bash
 python -m src.train_classifier --download --epochs 10 --stage2-epochs 10 --batch-size 32 --unfreeze-layers 25 --fine-tune-lr 3e-5
 ```
-The Windows GPU-trained model uses the legacy HDF5 format from TensorFlow 2.10; the app loads it with `tf-keras`, while continuing to support Keras archives.
+The current 101-class EfficientNetB0 run was trained with TensorFlow 2.10 and saved as legacy HDF5 despite the `.keras` suffix. The app detects that file format and loads it with `tf-keras`; Keras archive models continue to use the standard TensorFlow Keras loader.
 
-At inference, CLIP compares the photo against the app's nutrition labels and trained food classes. The base weights are downloaded on the first prediction unless a locally fine-tuned encoder is available; inference uses the GPU when available. This is zero-shot matching, not a guarantee of recognizing every possible food; it returns the closest candidate. Indian dishes without their own nutrition-table entry use a clearly labeled nearest-food profile, so calorie and macro values are approximate. Confirm the dish and portion before logging.
+At inference, food-label ranking is done by CLIP across the nutrition catalog and available trained food labels. If `model/clip_food_classifier.pt` exists, its supervised head is blended with CLIP; a local fine-tuned encoder in `model/clip_food_encoder/` is used when present. Otherwise, CLIP's base weights are downloaded on first prediction. The EfficientNetB0 model supplies image features for the optional portion-regression model; the Food-101 classification benchmark below does not mean its 101-class logits are the app's displayed food predictions. Inference uses CUDA when available and CPU otherwise. Matching scores are relative to the current candidate labels, not calibrated probabilities of correctness. Indian dishes without a direct nutrition entry use a clearly labeled nearest-food profile, so calorie and macro values are approximate. Confirm the dish and portion before logging.
 
 ### Download and Prepare the External Datasets
 The full workflow fetches Food-101, the two additional Hugging Face datasets, Khana, UECFoodPixComplete, and the project's existing 43-class Indian-food source. It needs substantial free disk space (roughly 15 GB of downloads plus extracted files) and internet access:
@@ -197,13 +242,25 @@ python app.py
 # Open http://127.0.0.1:5000
 ```
 API Endpoints:
-- `POST /api/predict` — top-3 food predictions + confidence
-- `POST /api/estimate_portion` — multi-item segmentation, depth/scale calibration, grams range, mask overlay & nutrition
-- `POST /api/calculate` — `{food, grams}` -> estimated kcal, carbs, protein, fat
-- `POST /api/log` — save confirmed meal entry to SQLite
-- `GET /api/history?date=YYYY-MM-DD` — meal log for date
-- `GET /api/summary?date=YYYY-MM-DD` — daily totals & 7-day trend
-- `DELETE /api/log/<id>` — delete entry
+
+| Method and path | Request | Purpose |
+| --- | --- | --- |
+| `GET /api/health` | — | Returns app/model readiness and selected segmentation/depth backends. |
+| `GET /api/classes` | — | Lists available nutrition labels and their density profiles. |
+| `POST /api/predict` | Multipart image (`image` or `file`) | Returns the top three food matches and low-confidence status. |
+| `POST /api/estimate_portion` | Multipart image; optional `selection` JSON | Returns segmented items, classification, calibration, portion ranges, nutrition, and mask overlay. Manual polygon coordinates are normalized to the `[0, 1]` range. |
+| `POST /api/calculate` | JSON: `food`, `grams`; optional `grams_low`, `grams_high`, `confidence` | Calculates nutrition estimates and ranges for a catalog entry. |
+| `POST /api/log` | JSON: `food`, `grams`; optional range, confidence, calibration, measurement source, notes, timestamp | Calculates and saves a meal entry to SQLite. |
+| `GET /api/history?date=YYYY-MM-DD` | Optional date | Returns meal entries for a date. |
+| `GET /api/summary?date=YYYY-MM-DD` | Optional date | Returns daily totals and the seven-day calorie trend. |
+| `DELETE /api/log/<id>` | — | Deletes a meal entry by its numeric ID. |
+
+Example food prediction request:
+```bash
+curl -F "image=@meal.jpg" http://127.0.0.1:5000/api/predict
+```
+
+Images can be JPEG, PNG, WebP, or BMP, up to `FOOD_APP_MAX_UPLOAD_MB`. Invalid files and malformed request data return an error response rather than an estimate.
 
 ### Streamlit Prototype
 ```bash
@@ -216,12 +273,14 @@ The existing Streamlit app can be hosted for free on [Streamlit Community Cloud]
 
 1. Push this repository to GitHub. The repository must be accessible to Streamlit Community Cloud.
 2. Sign in at [share.streamlit.io](https://share.streamlit.io/) and choose **Create app**.
-3. Select this repository and branch, set **Main file path** to `app_streamlit.py`, and deploy. Python 3.12 is the recommended runtime.
+3. Select this repository and branch, set **Main file path** to `app_streamlit.py`, then open **Advanced settings** and choose **Python 3.12** before deploying. See Streamlit's [Python version guidance](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/upgrade-python).
 4. Wait for the first build to finish. The first food analysis downloads the CLIP and depth model weights, so it may take a while.
+
+**Python 3.12 is required for the pinned TensorFlow 2.19.1 dependency.** Its wheels do not support Python 3.14, so dependency installation fails in a 3.14 environment before the app starts. Streamlit Community Cloud does not change the Python version of an existing deployment in place. If this app was created with Python 3.14, delete that app and redeploy it, selecting Python 3.12 in Advanced settings during creation.
 
 `requirements.txt` installs CPU-only PyTorch for hosted environments; GPU training will require installing a CUDA-enabled PyTorch build separately.
 
-This free deployment is suitable for a demo, not durable meal history: the app stores logs in local SQLite, and the hosting filesystem may be reset when the app restarts or redeploys. Use a hosted database if meal history must persist.
+This free deployment is suitable for a demo, not durable meal history: the app stores logs in local SQLite, and the hosting filesystem may be reset when the app restarts or redeploys. The first inference downloads model weights and may be slow or exceed a free instance's memory/storage limits. Ensure the required local checkpoints are present in the deployed repository or configured storage. Use a hosted database if meal history must persist.
 
 ### Unit & API Tests
 ```bash
