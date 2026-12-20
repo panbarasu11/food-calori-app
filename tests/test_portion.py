@@ -10,7 +10,7 @@ from PIL import Image
 from src.calibrate import CalibrationResult
 from src.depth import DepthStats
 from src.nutrition import NutritionCatalog
-from src.portion import InferencePipeline
+from src.portion import InferencePipeline, NonFinitePortionPrediction
 from src.segment import SegmentedRegion
 
 
@@ -58,6 +58,11 @@ class _PortionHead:
 
     def predict_grams(self, *_args):
         return 273.0
+
+
+class _NonFinitePortionHead(_PortionHead):
+    def predict_grams(self, *_args):
+        raise NonFinitePortionPrediction("Portion model returned a non-finite weight.")
 
 
 def _pipeline(mode: str) -> InferencePipeline:
@@ -132,3 +137,17 @@ def test_geometric_mode_uses_mask_area_times_height_without_hidden_factor(monkey
     assert item["volume_cm3"] * item["density_g_per_cm3"] == pytest.approx(
         item["grams"], abs=0.0001
     )
+
+
+def test_non_finite_learned_prediction_falls_back_to_geometry(monkeypatch) -> None:
+    monkeypatch.setattr("src.portion.calibrate_scale", _fixed_calibration)
+    pipeline = _pipeline("auto")
+    pipeline.portion_mlp = _NonFinitePortionHead()
+    image = Image.new("RGB", (100, 100), color=(100, 100, 100))
+
+    item = pipeline.estimate_portion(image)["items"][0]
+
+    assert item["portion_method"] == "geometric"
+    assert item["grams_learned"] is None
+    assert item["grams"] == item["grams_geometric"]
+    assert "non-finite" in item["portion_warning"]

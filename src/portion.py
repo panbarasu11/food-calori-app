@@ -17,6 +17,10 @@ from src.predict import FoodClassifier
 from src.segment import FoodSegmenter, encode_mask_overlay
 
 
+class NonFinitePortionPrediction(RuntimeError):
+    """Raised when the learned portion model cannot produce a finite estimate."""
+
+
 class PortionMLP:
     """PyTorch MLP wrapper loaded from `portion_head.pt` trained on Nutrition5k."""
 
@@ -86,6 +90,8 @@ class PortionMLP:
 
         if self.model is None:
             raise RuntimeError("PortionMLP is not loaded.")
+        if not np.isfinite(features).all() or not np.isfinite(extras).all():
+            raise NonFinitePortionPrediction("Portion model inputs contain non-finite values.")
         safe_idx = min(max(0, class_idx), self.num_classes)
         with torch.no_grad():
             f_t = torch.from_numpy(features.astype(np.float32)).unsqueeze(0)
@@ -93,7 +99,7 @@ class PortionMLP:
             c_t = torch.tensor([safe_idx], dtype=torch.long)
             out = float(self.model(f_t, e_t, c_t).item())
         if not np.isfinite(out):
-            raise RuntimeError("Portion model returned a non-finite weight.")
+            raise NonFinitePortionPrediction("Portion model returned a non-finite weight.")
         return float(np.clip(out, 10.0, 2000.0))
 
 
@@ -189,21 +195,36 @@ class InferencePipeline:
             grams_geo = geometric_volume_cm3 * density
 
             grams_learned = None
+            portion_warning = None
             method_used = "geometric"
-            if self.portion_mlp.is_ready and effnet_feats is not None:
-                norm_area = float(area_px) / img_area_px
-                extras = np.array(
-                    [
-                        norm_area,
-                        area_cm2 / 400.0,
-                        dstats.mean_rel_height,
-                        dstats.p90_rel_height,
-                        dstats.std_rel_height,
-                    ],
-                    dtype=np.float32,
-                )
-                cls_idx = self._class_to_idx.get(food_cls, len(self._class_to_idx))
-                grams_learned = self.portion_mlp.predict_grams(effnet_feats, extras, cls_idx)
+            if self.portion_mlp.is_ready:
+                if effnet_feats is None:
+                    portion_warning = (
+                        "EfficientNet features are unavailable for this image; "
+                        "using geometric portion estimation."
+                    )
+                else:
+                    norm_area = float(area_px) / img_area_px
+                    extras = np.array(
+                        [
+                            norm_area,
+                            area_cm2 / 400.0,
+                            dstats.mean_rel_height,
+                            dstats.p90_rel_height,
+                            dstats.std_rel_height,
+                        ],
+                        dtype=np.float32,
+                    )
+                    cls_idx = self._class_to_idx.get(food_cls, len(self._class_to_idx))
+                    try:
+                        grams_learned = self.portion_mlp.predict_grams(
+                            effnet_feats, extras, cls_idx
+                        )
+                    except NonFinitePortionPrediction:
+                        portion_warning = (
+                            "The learned portion estimate was non-finite for this image; "
+                            "using geometric portion estimation."
+                        )
 
             mode = self.config.portion_mode
             if mode == "auto":
@@ -290,6 +311,7 @@ class InferencePipeline:
                     "grams_geometric": round(grams_geo, 1),
                     "grams_learned": round(grams_learned, 1) if grams_learned is not None else None,
                     "portion_method": method_used,
+                    "portion_warning": portion_warning,
                     "portion_confidence": portion_conf,
                     "measurement_source": "estimated",
                     "volume_basis": (

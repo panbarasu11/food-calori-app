@@ -87,6 +87,8 @@ def main() -> None:
 
                 for idx, item in enumerate(res["items"]):
                     st.subheader(f"Detected Item #{idx + 1}: {item['display_name']}")
+                    if item.get("portion_warning"):
+                        st.warning(item["portion_warning"])
                     predictions = item.get("top_predictions", [])[:3]
                     if predictions:
                         st.caption(
