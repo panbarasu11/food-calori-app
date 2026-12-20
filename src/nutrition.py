@@ -80,8 +80,15 @@ class NutritionCatalog:
     }
     NEAREST_DENSITY_CLASS = {
         **NEAREST_NUTRITION_CLASS,
+        "dabeli": "hamburger",
+        "dal": "hummus",
         "dal_makhani": "hummus",
+        "dosa": "pancakes",
+        "kofta": "falafel",
         "masala_dosa": "pancakes",
+        "naan": "garlic_bread",
+        "paneer": "cheese_plate",
+        "vadapav": "hamburger",
     }
     NUTRITION_SOURCES = {
         "dal_makhani": "Indian Nutrient Databank (INDB), recipe OSR139",

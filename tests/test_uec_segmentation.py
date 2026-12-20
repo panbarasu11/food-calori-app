@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 from PIL import Image
 
 from src.uec_segmentation import (
@@ -12,7 +13,7 @@ from src.uec_segmentation import (
     load_uec_categories,
     semantic_mask_to_regions,
 )
-from src.train_uec_segmenter import _metrics
+from src.train_uec_segmenter import _load_resume_checkpoint, _metrics
 from src.train_uec_segmenter import _validate_uec_pairs
 from src.external_datasets import deduplicate_records
 
@@ -89,3 +90,34 @@ def test_uec_split_deduplication_keeps_test_copy_and_excludes_train_copy(tmp_pat
     assert len(unique) == 1
     assert unique[0].source_split == "test"
     assert stats["duplicate_images_removed"] == 1
+
+
+def test_resume_loads_existing_uec_checkpoint_weights(tmp_path: Path) -> None:
+    model = torch.nn.Linear(2, 1)
+    expected = torch.nn.Linear(2, 1)
+    checkpoint = {
+        "dataset": "UECFoodPixComplete",
+        "num_classes": UEC_CLASS_COUNT,
+        "state_dict": expected.state_dict(),
+    }
+    torch.save(checkpoint, tmp_path / "uec_deeplabv3.pt")
+
+    _load_resume_checkpoint(model, tmp_path)
+
+    for actual, expected_param in zip(model.parameters(), expected.parameters()):
+        assert torch.equal(actual, expected_param)
+
+
+def test_resume_rejects_checkpoint_from_another_dataset(tmp_path: Path) -> None:
+    model = torch.nn.Linear(2, 1)
+    torch.save(
+        {
+            "dataset": "other",
+            "num_classes": UEC_CLASS_COUNT,
+            "state_dict": model.state_dict(),
+        },
+        tmp_path / "uec_deeplabv3.pt",
+    )
+
+    with pytest.raises(ValueError, match="not a UECFoodPixComplete"):
+        _load_resume_checkpoint(model, tmp_path)

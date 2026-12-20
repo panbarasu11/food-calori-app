@@ -66,6 +66,15 @@ def test_clip_encoder_prefers_a_promoted_local_finetuned_model(tmp_path: Path) -
     assert source == str(local_encoder)
 
 
+def test_hdf5_classifier_uses_legacy_keras_api(tmp_path: Path) -> None:
+    model_path = tmp_path / "legacy.keras"
+    model_path.write_bytes(b"\x89HDF\r\n\x1a\n")
+
+    keras_api = FoodClassifier._keras_api_for_model(model_path)
+
+    assert keras_api.__name__ == "tf_keras"
+
+
 def test_prediction_candidates_include_every_finetuned_head_class() -> None:
     names = FoodClassifier._prediction_candidates(
         ["idli", "pizza"],

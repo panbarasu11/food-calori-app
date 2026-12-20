@@ -17,11 +17,35 @@ def catalog() -> NutritionCatalog:
     )
 
 
-def test_catalog_has_all_101_classes(catalog: NutritionCatalog) -> None:
-    assert len(catalog.nutrition_map) == 103
+def test_catalog_loads_nutrition_and_density_classes(catalog: NutritionCatalog) -> None:
+    assert len(catalog.nutrition_map) == 110
     assert len(catalog.density_map) == 101
     assert "pizza" in catalog.nutrition_map
     assert "samosa" in catalog.density_map
+
+
+@pytest.mark.parametrize(
+    ("food", "density_profile"),
+    [
+        ("dabeli", "hamburger"),
+        ("dal", "hummus"),
+        ("dosa", "pancakes"),
+        ("kofta", "falafel"),
+        ("naan", "garlic_bread"),
+        ("paneer", "cheese_plate"),
+        ("vadapav", "hamburger"),
+    ],
+)
+def test_added_classifier_foods_have_nutrition_and_density_profiles(
+    catalog: NutritionCatalog,
+    food: str,
+    density_profile: str,
+) -> None:
+    result = catalog.calculate(food, grams=100.0)
+
+    assert result["food"] == food
+    assert "nutrition_match" not in result
+    assert catalog.get_density(food).class_name == density_profile
 
 
 def test_calculate_nutrition_math(catalog: NutritionCatalog) -> None:

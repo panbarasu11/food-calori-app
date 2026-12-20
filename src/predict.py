@@ -39,6 +39,18 @@ class FoodClassifier:
         self._food_head_class_names: list[str] = []
         self._load()
 
+    @staticmethod
+    def _keras_api_for_model(model_path: Path) -> Any:
+        with model_path.open("rb") as model_file:
+            signature = model_file.read(8)
+        if signature == b"\x89HDF\r\n\x1a\n":
+            import tf_keras
+
+            return tf_keras
+        from tensorflow import keras
+
+        return keras
+
     def _load(self) -> None:
         if self.class_names_path.exists():
             with self.class_names_path.open("r", encoding="utf-8") as f:
@@ -47,13 +59,11 @@ class FoodClassifier:
         if not self.model_path.exists():
             return
 
-        import tensorflow as tf  # noqa: F401
-        from tensorflow import keras
-
-        self.model = keras.models.load_model(self.model_path)
+        keras_api = self._keras_api_for_model(self.model_path)
+        self.model = keras_api.models.load_model(self.model_path)
         try:
             avg_pool = self.model.get_layer("avg_pool").output
-            self.feature_extractor = keras.Model(
+            self.feature_extractor = keras_api.Model(
                 inputs=self.model.input,
                 outputs=[self.model.output, avg_pool],
             )

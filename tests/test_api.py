@@ -125,7 +125,7 @@ def _make_png_bytes() -> io.BytesIO:
 def test_health_and_classes(client) -> None:
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
-    assert r_health.get_json()["num_nutrition_classes"] == 103
+    assert r_health.get_json()["num_nutrition_classes"] == 110
     assert r_health.get_json()["trained_food_head_ready"] is False
 
     r_cls = client.get("/api/classes")

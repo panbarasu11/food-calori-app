@@ -87,7 +87,7 @@ Key environment variables:
    - Contains overhead RGB imagery, RealSense depth maps, and kitchen-weighed gram/nutrition ground truth (`dish_metadata_cafe1.csv`, `dish_metadata_cafe2.csv`).
 
 3. **Nutrition & Density Tables** (`nutrition/*.csv`)
-   - `nutrition/nutrition_per_100g.csv` contains per-100 g class averages; masala dosa and dal makhani use recipe-specific values from the open-access [Indian Nutrient Databank (INDB)](https://www.anuvaad.org.in/indian-nutrient-databank/), recipes ASC146 and OSR139 ([source workbook](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx)). The source is shown in the nutrition card. Values vary by recipe; verify against **IFCT (Indian Food Composition Tables)** or **USDA FoodData Central** for clinical or dietary use.
+   - `nutrition/nutrition_per_100g.csv` contains per-100 g class averages; rows with a note are approximate proxy profiles, not recipe-specific measurements. Masala dosa and dal makhani use recipe-specific values from the open-access [Indian Nutrient Databank (INDB)](https://www.anuvaad.org.in/indian-nutrient-databank/), recipes ASC146 and OSR139 ([source workbook](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/INDB.xlsx)). Values vary by recipe; verify against **IFCT (Indian Food Composition Tables)** or **USDA FoodData Central** for clinical or dietary use.
    - `nutrition/food_density.csv` uses approximate density estimates. Masala dosa and dal makhani still use clearly labeled density fallbacks (pancakes and hummus, respectively); this affects portion geometry but not their nutrition profile.
 
 4. **Indian Food Dataset**
@@ -113,6 +113,7 @@ Full 101-class training (local GPU or `notebooks/train_colab.ipynb`):
 ```bash
 python -m src.train_classifier --download --epochs 10 --stage2-epochs 10 --batch-size 32 --unfreeze-layers 25 --fine-tune-lr 3e-5
 ```
+The Windows GPU-trained model uses the legacy HDF5 format from TensorFlow 2.10; the app loads it with `tf-keras`, while continuing to support Keras archives.
 
 At inference, CLIP compares the photo against the app's nutrition labels and trained food classes. The base weights are downloaded on the first prediction unless a locally fine-tuned encoder is available; inference uses the GPU when available. This is zero-shot matching, not a guarantee of recognizing every possible food; it returns the closest candidate. Indian dishes without their own nutrition-table entry use a clearly labeled nearest-food profile, so calorie and macro values are approximate. Confirm the dish and portion before logging.
 
@@ -139,6 +140,10 @@ This fine-tunes the last CLIP vision blocks and trains a balanced supervised hea
 ```bash
 python -m src.train_uec_segmenter --epochs 12 --batch-size 2
 ```
+To continue from the saved best checkpoint, add `--resume`:
+```bash
+python -m src.train_uec_segmenter --resume --epochs 12 --batch-size 2
+```
 The trainer uses UECFoodPixComplete masks, validates image/mask pairs, removes duplicate clusters before splitting, creates validation data only from the official training split, selects by validation foreground mIoU, and reports pixel accuracy, mIoU, precision, recall, F1, and a pixel confusion matrix on the remaining official test images. Test images are never moved into training; any corrupt or duplicate test entries are excluded and counted in the report. Its semantic predictions are converted to connected food regions. To use the trained model without removing the existing YOLO/SAM/GrabCut options, set `FOOD_APP_SEGMENTATION_BACKEND=uec_deeplab`; the default backend remains unchanged.
 
 ### Nutrition5k Portion Regression Head
@@ -158,11 +163,15 @@ To evaluate real-world accuracy on your own 30+ weighed meals (photographed over
 
 ### Measured Benchmarks
 
-- **Classifier (EfficientNetB0, 10-class Food-101 subset, 80 train / 26 test per class, 5+5 epochs)**:
+- **Classifier (EfficientNetB0, all 101 Food-101 classes, 10+10 epochs)**:
+  - **Top-1 Test Accuracy**: `76.38%` (`n = 25,250`)
+  - **Top-5 Test Accuracy**: `93.77%` (`n = 25,250`)
+  - Split: 66,660 train / 9,090 validation / 25,250 official test images.
+  - Saved artifacts: `model/food101_efficientnetb0.keras`, `model/class_names.json`, `model/training_curves.png`, `model/training_history.json`.
+- **Previous subset benchmark (10 Food-101 classes, 5+5 epochs)**:
   - **Top-1 Test Accuracy**: `83.46%` (`n = 260`)
   - **Top-5 Test Accuracy**: `99.62%` (`n = 260`)
-  - Saved artifacts: `model/food101_efficientnetb0.keras`, `model/class_names.json`, `model/training_curves.png`, `model/confusion_matrix.png`, `model/classification_report.txt`, `model/eval_metrics.json`.
-  - *(Note: Run full 101-class training via `--download --epochs 10 --stage2-epochs 10` or `notebooks/train_colab.ipynb` to target 90%+ Top-1 across all 101 classes.)*
+  - These historical metrics are recorded in `model/eval_metrics.json` and do not describe the current 101-class checkpoint.
 
 - **Portion Model (Nutrition5k overhead RGB/depth, 150 dishes: 102 train / 18 val / 30 held-out test)**:
   - **Learned Regression Head (`PortionRegressorNet`)**: **MAE = `75.15 g`**, **MAPE = `33.2%`** (`RMSE = 100.74 g`)
@@ -200,6 +209,19 @@ API Endpoints:
 ```bash
 streamlit run app_streamlit.py
 ```
+
+### Free Hosting (Streamlit Community Cloud)
+
+The existing Streamlit app can be hosted for free on [Streamlit Community Cloud](https://share.streamlit.io/). This is a better fit than Vercel for this Python app and its machine-learning dependencies.
+
+1. Push this repository to GitHub. The repository must be accessible to Streamlit Community Cloud.
+2. Sign in at [share.streamlit.io](https://share.streamlit.io/) and choose **Create app**.
+3. Select this repository and branch, set **Main file path** to `app_streamlit.py`, and deploy. Python 3.12 is the recommended runtime.
+4. Wait for the first build to finish. The first food analysis downloads the CLIP and depth model weights, so it may take a while.
+
+`requirements.txt` installs CPU-only PyTorch for hosted environments; GPU training will require installing a CUDA-enabled PyTorch build separately.
+
+This free deployment is suitable for a demo, not durable meal history: the app stores logs in local SQLite, and the hosting filesystem may be reset when the app restarts or redeploys. Use a hosted database if meal history must persist.
 
 ### Unit & API Tests
 ```bash

@@ -31,6 +31,16 @@ from src.data_utils import (
 IMG_SIZE = (224, 224)
 
 
+def _make_backbone_config_json_safe(backbone: keras.Model) -> None:
+    for layer in backbone.layers:
+        if not isinstance(layer, layers.Rescaling):
+            continue
+        for attribute in ("scale", "offset"):
+            value = getattr(layer, attribute)
+            if tf.is_tensor(value):
+                setattr(layer, attribute, value.numpy().tolist())
+
+
 def build_tf_dataset(
     items: list[tuple[str, int]],
     batch_size: int,
@@ -96,6 +106,7 @@ def build_model(num_classes: int) -> tuple[keras.Model, keras.Model]:
         weights="imagenet",
         input_shape=(224, 224, 3),
     )
+    _make_backbone_config_json_safe(backbone)
     backbone.trainable = False
 
     x = backbone(x, training=False)

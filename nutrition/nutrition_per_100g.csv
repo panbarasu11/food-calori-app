@@ -1,4 +1,4 @@
-class_name,kcal,carbs_g,protein_g,fat_g
+class_name,kcal,carbs_g,protein_g,fat_g,notes
 apple_pie,237,34.0,2.0,11.0
 baby_back_ribs,292,6.0,21.0,20.0
 baklava,428,51.0,7.0,23.0
@@ -102,3 +102,10 @@ tuna_tartare,145,2.0,20.0,6.0
 waffles,291,33.0,7.9,14.1
 dal_makhani,74.0,8.0,3.3,3.1
 masala_dosa,164.6,19.6,3.3,7.8
+dabeli,265,24.0,14.5,12.5,"Approximate proxy from hamburger; recipe values vary."
+dal,177,14.3,7.9,9.6,"Approximate proxy from hummus; recipe values vary."
+dosa,164.6,19.6,3.3,7.8,"Approximate proxy from masala dosa; recipe values vary."
+kofta,333,31.8,13.3,17.8,"Approximate proxy from falafel; recipe values vary."
+naan,350,42.0,8.5,16.5,"Approximate proxy from garlic bread; recipe values vary."
+paneer,360,3.5,21.5,29.0,"Approximate proxy from cheese plate; recipe values vary."
+vadapav,265,24.0,14.5,12.5,"Approximate proxy from hamburger; recipe values vary."

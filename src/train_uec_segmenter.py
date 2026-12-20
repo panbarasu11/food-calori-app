@@ -40,6 +40,19 @@ def _split_train_ids(ids: list[str], val_fraction: float, seed: int) -> tuple[li
     return training, validation
 
 
+def _load_resume_checkpoint(model: Any, model_dir: Path) -> None:
+    checkpoint_path = Path(model_dir) / "uec_deeplabv3.pt"
+    if not checkpoint_path.is_file():
+        raise FileNotFoundError(f"Cannot resume UEC training; checkpoint not found: {checkpoint_path}")
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    if checkpoint.get("dataset") != "UECFoodPixComplete":
+        raise ValueError(f"Checkpoint is not a UECFoodPixComplete model: {checkpoint_path}")
+    if checkpoint.get("num_classes") != UEC_CLASS_COUNT or "state_dict" not in checkpoint:
+        raise ValueError(f"UEC checkpoint is missing compatible model weights: {checkpoint_path}")
+    model.load_state_dict(checkpoint["state_dict"], strict=True)
+    print(f"[uec-seg] Resuming weights from {checkpoint_path}.")
+
+
 def _validate_uec_pairs(
     dataset_root: Path,
     train_ids: list[str],
@@ -196,6 +209,7 @@ def train(
     val_fraction: float = 0.1,
     seed: int = 42,
     download: bool = False,
+    resume: bool = False,
 ) -> dict[str, Any]:
     if epochs < 1 or batch_size < 2 or accumulation_steps < 1:
         raise ValueError("epochs and accumulation_steps must be positive, and batch_size must be at least 2.")
@@ -251,11 +265,13 @@ def train(
         pin_memory=True,
     )
     class_weights = _class_weights(dataset_root, train_ids).to(device)
-    model = create_uec_deeplab_model(pretrained_backbone=True).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=1e-4)
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     model_dir = Path(model_dir)
     model_dir.mkdir(parents=True, exist_ok=True)
+    model = create_uec_deeplab_model(pretrained_backbone=True).to(device)
+    if resume:
+        _load_resume_checkpoint(model, model_dir)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=1e-4)
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     candidate_path = model_dir / "uec_deeplabv3.candidate.pt"
     if candidate_path.exists():
         raise FileExistsError(f"Candidate checkpoint already exists: {candidate_path}")
@@ -424,6 +440,7 @@ def main() -> None:
     parser.add_argument("--accumulation-steps", type=int, default=2)
     parser.add_argument("--val-fraction", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--resume", action="store_true", help="Continue from model-dir/uec_deeplabv3.pt.")
     args = parser.parse_args()
     train(
         args.data_dir,
@@ -436,6 +453,7 @@ def main() -> None:
         val_fraction=args.val_fraction,
         seed=args.seed,
         download=args.download,
+        resume=args.resume,
     )
 
 
