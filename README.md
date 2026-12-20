@@ -59,6 +59,7 @@ food-calorie-app/
 ├── templates/index.html          # Responsive Navy & Coral frontend
 ├── static/css/style.css
 ├── static/js/app.js              # Camera capture, drag-drop upload, mask toggle, Chart.js
+├── .streamlit/config.toml        # Streamlit light theme matching the app palette
 ├── tests/                        # pytest unit & API integration tests
 ├── notebooks/train_colab.ipynb   # Google Colab GPU training notebook
 ├── requirements.txt
