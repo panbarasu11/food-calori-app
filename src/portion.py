@@ -17,6 +17,11 @@ from src.predict import FoodClassifier
 from src.segment import FoodSegmenter, encode_mask_overlay
 
 _NON_FINITE_PORTION_WEIGHT_ERROR = "Portion model returned a non-finite weight."
+_NON_FINITE_PORTION_INPUT_ERROR = "Portion model inputs contain non-finite values."
+_NON_FINITE_PORTION_ERRORS = {
+    _NON_FINITE_PORTION_WEIGHT_ERROR,
+    _NON_FINITE_PORTION_INPUT_ERROR,
+}
 
 
 class NonFinitePortionPrediction(RuntimeError):
@@ -93,7 +98,7 @@ class PortionMLP:
         if self.model is None:
             raise RuntimeError("PortionMLP is not loaded.")
         if not np.isfinite(features).all() or not np.isfinite(extras).all():
-            raise NonFinitePortionPrediction("Portion model inputs contain non-finite values.")
+            raise NonFinitePortionPrediction(_NON_FINITE_PORTION_INPUT_ERROR)
         safe_idx = min(max(0, class_idx), self.num_classes)
         with torch.no_grad():
             f_t = torch.from_numpy(features.astype(np.float32)).unsqueeze(0)
@@ -223,10 +228,7 @@ class InferencePipeline:
                             effnet_feats, extras, cls_idx
                         )
                     except RuntimeError as exc:
-                        if (
-                            not isinstance(exc, NonFinitePortionPrediction)
-                            and str(exc) != _NON_FINITE_PORTION_WEIGHT_ERROR
-                        ):
+                        if str(exc) not in _NON_FINITE_PORTION_ERRORS:
                             raise
                         portion_warning = (
                             "The learned portion estimate was non-finite for this image; "

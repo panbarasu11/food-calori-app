@@ -61,11 +61,12 @@ class _PortionHead:
 
 
 class _NonFinitePortionHead(_PortionHead):
-    def __init__(self, error_type: type[RuntimeError]) -> None:
+    def __init__(self, error_type: type[RuntimeError], message: str) -> None:
         self.error_type = error_type
+        self.message = message
 
     def predict_grams(self, *_args):
-        raise self.error_type("Portion model returned a non-finite weight.")
+        raise self.error_type(self.message)
 
 
 def _pipeline(mode: str) -> InferencePipeline:
@@ -142,13 +143,20 @@ def test_geometric_mode_uses_mask_area_times_height_without_hidden_factor(monkey
     )
 
 
-@pytest.mark.parametrize("error_type", [NonFinitePortionPrediction, RuntimeError])
+@pytest.mark.parametrize(
+    ("error_type", "message"),
+    [
+        (NonFinitePortionPrediction, "Portion model returned a non-finite weight."),
+        (RuntimeError, "Portion model returned a non-finite weight."),
+        (RuntimeError, "Portion model inputs contain non-finite values."),
+    ],
+)
 def test_non_finite_learned_prediction_falls_back_to_geometry(
-    monkeypatch, error_type: type[RuntimeError]
+    monkeypatch, error_type: type[RuntimeError], message: str
 ) -> None:
     monkeypatch.setattr("src.portion.calibrate_scale", _fixed_calibration)
     pipeline = _pipeline("auto")
-    pipeline.portion_mlp = _NonFinitePortionHead(error_type)
+    pipeline.portion_mlp = _NonFinitePortionHead(error_type, message)
     image = Image.new("RGB", (100, 100), color=(100, 100, 100))
 
     item = pipeline.estimate_portion(image)["items"][0]
